@@ -1,11 +1,20 @@
 import os
 from sqlalchemy import create_engine
-from sqlalchemy.orm.session import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker, declarative_base
 
-sqliteName = 'movies.sqlite'
+sqliteName = "movies.sqlite"
 base_dir = os.path.dirname(os.path.realpath(__file__))
-databaseUrl = f"sqlite:///{os.path.join(base_dir, sqliteName)}"
+sqliteUrl = f"sqlite:///{os.path.join(base_dir, sqliteName)}"
+
+# Render usará Neon; localmente seguirá usando SQLite.
+databaseUrl = os.getenv("DATABASE_URL", sqliteUrl)
+
+if databaseUrl.startswith("postgresql://"):
+    databaseUrl = databaseUrl.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1
+    )
 
 engine = create_engine(databaseUrl, echo=True)
 Session = sessionmaker(bind=engine)
