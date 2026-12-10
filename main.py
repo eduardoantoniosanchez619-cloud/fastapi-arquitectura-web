@@ -55,7 +55,7 @@ class Movie(BaseModel):
 @app.post('/login', tags=['authentication'], status_code=200)
 def login(user: User):
     if user.email == os.getenv('ADMIN_EMAIL') and user.password == os.getenv('ADMIN_PASSWORD'):
-        return JSONResponse(status_code=200, content={'token': createToken(user.model_dump())})
+        return JSONResponse(status_code=200, content={'token': createToken({'email': user.email})})
     raise HTTPException(status_code=401, detail='Credenciales incorrectas')
 
 @app.get('/', tags=['inicio'])
